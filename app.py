@@ -24,6 +24,104 @@ st.set_page_config(
 )
 
 
+
+# APEX_VISUAL_POLISH_V1
+st.markdown("""
+<style>
+    .stApp {
+        background: #10141c;
+    }
+
+    .block-container,
+[data-testid="stMainBlockContainer"] {
+    max-width: none !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 auto !important;
+    padding: 2rem clamp(1rem, 2.5vw, 3rem) 3rem !important;
+}
+
+    h1 {
+        font-weight: 750 !important;
+        letter-spacing: -1px;
+    }
+
+    h2 {
+        font-weight: 680 !important;
+        letter-spacing: -0.4px;
+        padding-left: 10px;
+        border-left: 3px solid #55a6ff;
+    }
+
+    h3 {
+        font-weight: 650 !important;
+    }
+
+    [data-testid="stMetric"] {
+        background: linear-gradient(145deg, #202b3a, #18212d);
+        border: 1px solid #304155;
+        border-radius: 13px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #aebed0 !important;
+        font-size: 0.88rem !important;
+    }
+
+    [data-testid="stMetricValue"] {
+        color: #f3f7fc !important;
+        font-weight: 700 !important;
+    }
+
+    [data-testid="stDataFrame"] {
+        border: 1px solid #303c4c;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    [data-testid="stAlert"] {
+        border-radius: 10px;
+        border: 1px solid #35475c;
+    }
+
+    .stButton > button {
+        border-radius: 9px;
+        font-weight: 600;
+        min-height: 40px;
+        transition: all 0.2s ease;
+    }
+
+    .stButton > button:hover {
+        border-color: #55a6ff;
+        color: #8dc5ff;
+    }
+
+    div[data-baseweb="select"] > div {
+        border-radius: 9px;
+    }
+
+    .stTextArea textarea {
+        border-radius: 9px;
+        border: 1px solid #35475c;
+        line-height: 1.6;
+    }
+
+    hr {
+        border-color: #303b49 !important;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    [data-testid="stCaptionContainer"] {
+        color: #91a0b2;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+
 # --------------------------------------------------
 # HELPER FUNCTIONS
 # --------------------------------------------------
@@ -560,23 +658,26 @@ else:
             or "No explanation available."
         )
 
-        st.write("**Expected Amount**")
         expected_amount = selected_discrepancy.get("expected_amount")
-
-        st.write(
-            format_inr(expected_amount)
-            if expected_amount is not None
-            else "Not established"
-        )
-
-        st.write("**Difference Amount**")
         difference_amount = selected_discrepancy.get("difference_amount")
 
-        st.write(
-            format_inr(difference_amount)
-            if difference_amount is not None
-            else "Not applicable / not established"
-        )
+        amount_col1, amount_col2 = st.columns(2, gap="small")
+
+        with amount_col1:
+            st.metric(
+                "Expected Amount",
+                format_inr(expected_amount)
+                if expected_amount is not None
+                else "Not established"
+            )
+
+        with amount_col2:
+            st.metric(
+                "Difference Amount",
+                format_inr(difference_amount)
+                if difference_amount is not None
+                else "Not applicable / not established"
+            )
 
         # ------------------------------------------
         # BANK TRANSACTION
@@ -587,34 +688,20 @@ else:
 
         if transaction:
 
-            transaction_col1, transaction_col2 = st.columns(2)
+            transaction_col1, transaction_col2 = st.columns(2, gap="small")
 
             with transaction_col1:
-                st.write(
-                    "**Transaction ID:** "
-                    f"{transaction.get('external_transaction_id')}"
-                )
-                st.write(
-                    "**Reference:** "
-                    f"{transaction.get('reference_number') or 'Not provided'}"
-                )
-                st.write(
-                    "**Transaction Date:** "
-                    f"{transaction.get('transaction_date')}"
+                st.markdown(
+                    f"**Transaction ID:** {transaction.get('external_transaction_id')}  \n"
+                    f"**Reference:** {transaction.get('reference_number') or 'Not provided'}  \n"
+                    f"**Transaction Date:** {transaction.get('transaction_date')}"
                 )
 
             with transaction_col2:
-                st.write(
-                    "**Description:** "
-                    f"{transaction.get('description') or 'Unavailable'}"
-                )
-                st.write(
-                    "**Transaction Type:** "
-                    f"{transaction.get('transaction_type')}"
-                )
-                st.write(
-                    "**Source:** "
-                    f"{transaction.get('source')}"
+                st.markdown(
+                    f"**Description:** {transaction.get('description') or 'Unavailable'}  \n"
+                    f"**Transaction Type:** {transaction.get('transaction_type')}  \n"
+                    f"**Source:** {transaction.get('source')}"
                 )
 
             st.metric(
